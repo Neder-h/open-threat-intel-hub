@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk Upload - Open Threat Intelligence Hub{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">📤 Bulk IOC Upload</h1>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Upload Form -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <strong>Upload IOC File</strong>
+            </div>
+            <div class="card-body">
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Select File (CSV or JSON)</label>
+                        <input type="file" class="form-control" id="file" name="file" 
+                               accept=".csv,.json" required>
+                        <div class="form-text">
+                            Maximum recommended: 10,000 IOCs per file
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="source_name" class="form-label">Source Name</label>
+                        <input type="text" class="form-control" id="source_name" name="source_name" 
+                               value="manual_upload" placeholder="e.g., manual_upload, incident_2024">
+                        <div class="form-text">
+                            Used to track where these IOCs came from
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="uploadBtn">
+                        <span class="spinner-border spinner-border-sm d-none" id="spinner"></span>
+                        📤 Upload IOCs
+                    </button>
+                </form>
+
+                <!-- Results -->
+                <div id="results" class="mt-4 d-none">
+                    <hr>
+                    <h5>Upload Results</h5>
+                    <div id="resultsContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Format Guide -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <strong>📋 CSV Format</strong>
+            </div>
+            <div class="card-body">
+                <p class="small">Required columns: <code>type</code>, <code>value</code></p>
+                <p class="small">Optional columns: <code>tags</code>, <code>score</code></p>
+                <pre class="bg-light p-2 small"><code>type,value,tags
+ip,192.168.1.1,"malware,c2"
+domain,evil.com,phishing
+url,http://bad.com/mal,trojan
+sha256,abc123...,ransomware</code></pre>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <strong>📋 JSON Format</strong>
+            </div>
+            <div class="card-body">
+                <p class="small">Array of objects with <code>type</code> and <code>value</code></p>
+                <pre class="bg-light p-2 small"><code>[
+  {
+    "type": "ip",
+    "value": "192.168.1.1",
+    "tags": ["malware", "c2"]
+  },
+  {
+    "type": "domain",
+    "value": "evil.com",
+    "tags": ["phishing"]
+  }
+]</code></pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <strong>📝 Supported IOC Types</strong>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><code>ip</code> - IPv4/IPv6 addresses</li>
+                <li class="list-group-item"><code>domain</code> - Domain names</li>
+                <li class="list-group-item"><code>url</code> - Full URLs</li>
+                <li class="list-group-item"><code>md5</code> - MD5 hashes</li>
+                <li class="list-group-item"><code>sha1</code> - SHA1 hashes</li>
+                <li class="list-group-item"><code>sha256</code> - SHA256 hashes</li>
+                <li class="list-group-item"><code>email</code> - Email addresses</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const form = e.target;
+    const fileInput = document.getElementById('file');
+    const sourceName = document.getElementById('source_name').value || 'manual_upload';
+    const uploadBtn = document.getElementById('uploadBtn');
+    const spinner = document.getElementById('spinner');
+    const resultsDiv = document.getElementById('results');
+    const resultsContent = document.getElementById('resultsContent');
+
+    if (!fileInput.files.length) {
+        alert('Please select a file');
+        return;
+    }
+
+    // Show loading state
+    uploadBtn.disabled = true;
+    spinner.classList.remove('d-none');
+    resultsDiv.classList.add('d-none');
+
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+
+    try {
+        const response = await fetch(`/api/iocs/upload?source_name=${encodeURIComponent(sourceName)}`, {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || 'Upload failed');
+        }
+
+        // Show results
+        let html = `
+            <div class="alert ${data.errors > 0 ? 'alert-warning' : 'alert-success'}">
+                <strong>File:</strong> ${data.filename}<br>
+                <strong>Source:</strong> ${data.source}<br>
+                <hr>
+                <div class="row text-center">
+                    <div class="col-3">
+                        <div class="h4 mb-0">${data.total}</div>
+                        <small>Total</small>
+                    </div>
+                    <div class="col-3">
+                        <div class="h4 mb-0 text-success">${data.new}</div>
+                        <small>New</small>
+                    </div>
+                    <div class="col-3">
+                        <div class="h4 mb-0 text-info">${data.updated}</div>
+                        <small>Updated</small>
+                    </div>
+                    <div class="col-3">
+                        <div class="h4 mb-0 text-danger">${data.errors}</div>
+                        <small>Errors</small>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        if (data.error_details && data.error_details.length > 0) {
+            html += `
+                <div class="alert alert-danger">
+                    <strong>Error Details:</strong>
+                    <ul class="mb-0 mt-2">
+                        ${data.error_details.map(e => `<li>${e}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        resultsContent.innerHTML = html;
+        resultsDiv.classList.remove('d-none');
+
+    } catch (err) {
+        resultsContent.innerHTML = `
+            <div class="alert alert-danger">
+                <strong>Error:</strong> ${err.message}
+            </div>
+        `;
+        resultsDiv.classList.remove('d-none');
+    } finally {
+        uploadBtn.disabled = false;
+        spinner.classList.add('d-none');
+    }
+});
+</script>
+{% endblock %}

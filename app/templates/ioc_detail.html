@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}IOC #{{ ioc.id }} - Open Threat Intelligence Hub{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Search</a></li>
+        <li class="breadcrumb-item active" aria-current="page">IOC #{{ ioc.id }}</li>
+    </ol>
+</nav>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <span class="badge bg-secondary me-2">{{ ioc.type }}</span>
+            IOC Details
+        </h4>
+        <!-- Score badge -->
+        {% if ioc.score >= 70 %}
+            <span class="badge score-high fs-5">Score: {{ ioc.score }}</span>
+        {% elif ioc.score >= 40 %}
+            <span class="badge score-medium fs-5">Score: {{ ioc.score }}</span>
+        {% else %}
+            <span class="badge score-low fs-5">Score: {{ ioc.score }}</span>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered">
+            <tbody>
+                <tr>
+                    <th style="width: 150px;">ID</th>
+                    <td>{{ ioc.id }}</td>
+                </tr>
+                <tr>
+                    <th>Type</th>
+                    <td><code>{{ ioc.type }}</code></td>
+                </tr>
+                <tr>
+                    <th>Value</th>
+                    <td class="text-break"><code class="fs-5">{{ ioc.value }}</code></td>
+                </tr>
+                <tr>
+                    <th>Score</th>
+                    <td>
+                        <div class="progress" style="height: 25px;">
+                            {% if ioc.score >= 70 %}
+                                <div class="progress-bar bg-danger" role="progressbar" 
+                                     style="width: {{ ioc.score }}%;">{{ ioc.score }} / 100</div>
+                            {% elif ioc.score >= 40 %}
+                                <div class="progress-bar bg-warning text-dark" role="progressbar" 
+                                     style="width: {{ ioc.score }}%;">{{ ioc.score }} / 100</div>
+                            {% else %}
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     style="width: {{ ioc.score }}%;">{{ ioc.score }} / 100</div>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>First Seen</th>
+                    <td>{{ ioc.first_seen.strftime('%Y-%m-%d %H:%M:%S UTC') if ioc.first_seen else '-' }}</td>
+                </tr>
+                <tr>
+                    <th>Last Seen</th>
+                    <td>{{ ioc.last_seen.strftime('%Y-%m-%d %H:%M:%S UTC') if ioc.last_seen else '-' }}</td>
+                </tr>
+                <tr>
+                    <th>Tags</th>
+                    <td>
+                        {% if tags_list %}
+                            {% for tag in tags_list %}
+                                <span class="badge bg-info text-dark me-1">{{ tag }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">No tags</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>Created At</th>
+                    <td>{{ ioc.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') if ioc.created_at else '-' }}</td>
+                </tr>
+                <tr>
+                    <th>Updated At</th>
+                    <td>{{ ioc.updated_at.strftime('%Y-%m-%d %H:%M:%S UTC') if ioc.updated_at else '-' }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">
+        <a href="/" class="btn btn-outline-secondary">&larr; Back to Search</a>
+        <a href="/api/iocs/{{ ioc.id }}" target="_blank" class="btn btn-outline-primary">View JSON</a>
+    </div>
+</div>
+{% endblock %}

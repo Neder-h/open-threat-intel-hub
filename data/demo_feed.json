@@ -1,0 +1,93 @@
+[
+  {
+    "indicator": "198.51.100.42",
+    "type": "ip",
+    "tags": ["demo", "c2", "botnet"],
+    "description": "Known C2 server for demo botnet"
+  },
+  {
+    "indicator": "203.0.113.77",
+    "type": "ip",
+    "tags": ["demo", "scanner"],
+    "description": "Aggressive port scanner"
+  },
+  {
+    "indicator": "10.255.255.1",
+    "type": "ip",
+    "tags": ["demo", "internal"],
+    "description": "Internal test IP (should be filtered in production)"
+  },
+  {
+    "indicator": "malicious-example.com",
+    "type": "domain",
+    "tags": ["demo", "phishing"],
+    "description": "Phishing domain impersonating a bank"
+  },
+  {
+    "indicator": "evil-downloader.net",
+    "type": "domain",
+    "tags": ["demo", "malware", "dropper"],
+    "description": "Hosts malware droppers"
+  },
+  {
+    "indicator": "SUSPICIOUS-LOGIN.COM",
+    "type": "domain",
+    "tags": ["demo", "phishing", "credential-theft"],
+    "description": "Credential harvesting site (note: uppercase to test normalization)"
+  },
+  {
+    "indicator": "http://bad.example.com/dropper.exe",
+    "type": "url",
+    "tags": ["demo", "malware", "executable"],
+    "description": "Direct link to malware executable"
+  },
+  {
+    "indicator": "https://phish.example.org/login.php?ref=bank",
+    "type": "url",
+    "tags": ["demo", "phishing"],
+    "description": "Phishing login page"
+  },
+  {
+    "indicator": "HTTP://MIXED-CASE.EXAMPLE.COM/PATH",
+    "type": "url",
+    "tags": ["demo", "test"],
+    "description": "Mixed case URL to test normalization"
+  },
+  {
+    "indicator": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "type": "sha256",
+    "tags": ["demo", "malware", "ransomware"],
+    "description": "SHA256 hash of known ransomware sample"
+  },
+  {
+    "indicator": "D41D8CD98F00B204E9800998ECF8427E",
+    "type": "md5",
+    "tags": ["demo", "empty-file"],
+    "description": "MD5 of empty file (uppercase to test normalization)"
+  },
+  {
+    "indicator": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "type": "sha1",
+    "tags": ["demo", "test"],
+    "description": "SHA1 hash for testing"
+  },
+  {
+    "indicator": "44.192.65.135",
+    "type": "ip",
+    "tags": ["demo", "apt", "nation-state"],
+    "description": "IP associated with APT group activity",
+    "confidence": 85
+  },
+  {
+    "indicator": "command-control-server.ru",
+    "type": "domain",
+    "tags": ["demo", "c2", "apt"],
+    "description": "C2 domain for APT campaign"
+  },
+  {
+    "indicator": "https://legit-looking-site.com/update.js",
+    "type": "url",
+    "tags": ["demo", "skimmer", "magecart"],
+    "description": "JavaScript skimmer injection URL"
+  }
+]
